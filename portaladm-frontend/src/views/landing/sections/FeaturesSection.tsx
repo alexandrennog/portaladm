@@ -60,11 +60,11 @@ export function FeaturesSection({ items, ...heading }: LandingContent["features"
               ))}
             </ul>
             <Image
-              key={feature.photo.src}
-              {...feature.photo}
-              alt={feature.photo.alt}
+              key={feature.image.src}
+              {...feature.image}
+              alt={feature.image.alt}
               sizes="(min-width: 1024px) 740px, 100vw"
-              className="mt-12 aspect-video w-full rounded-xl object-cover"
+              className="mt-12 h-auto w-full rounded-xl bg-white"
             />
           </div>
         </div>

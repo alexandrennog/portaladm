@@ -7,6 +7,7 @@ import { FaqSection } from "./sections/FaqSection";
 import { FeaturesSection } from "./sections/FeaturesSection";
 import { HeroSection } from "./sections/HeroSection";
 import { ProfilesSection } from "./sections/ProfilesSection";
+import { SecuritySection } from "./sections/SecuritySection";
 import { StepsSection } from "./sections/StepsSection";
 
 export function LandingView({ content, site, navLinks, whatsappUrl }: LandingPageData) {
@@ -15,6 +16,7 @@ export function LandingView({ content, site, navLinks, whatsappUrl }: LandingPag
       <HeroSection {...content.hero} />
       <BenefitsSection {...content.benefits} />
       <FeaturesSection {...content.features} />
+      <SecuritySection {...content.security} />
       <ProfilesSection {...content.profiles} />
       <StepsSection {...content.steps} />
       <AboutSection {...content.comparison} product={site.product} />

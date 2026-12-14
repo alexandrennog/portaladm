@@ -34,6 +34,5 @@ NEXT_PUBLIC_INSTAGRAM_URL=
 
 ## Imagens
 
-- Fotos das abas de funcionalidades: banco gratuito Pexels (https://www.pexels.com/license), carregadas de `images.pexels.com`. IDs em `src/models/landing.model.ts`.
-- Telas do topo: ilustrativas, em `views/landing/components/ScreenMockups.tsx`. Troque por capturas reais do sistema.
-- `public/landing/*.jpg`: não são mais usadas por este layout.
+- `public/sistema/*.svg`: telas ilustradas do sistema, com dados de exemplo.
+- `public/sistema/*.png` e `public/landing/`: não são mais usadas e podem ser apagadas.

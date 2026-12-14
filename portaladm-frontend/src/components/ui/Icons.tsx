@@ -107,7 +107,29 @@ export const CloseIcon = (props: Props) => (
   </Icon>
 );
 
+export const DatabaseIcon = (props: Props) => (
+  <Icon {...props}>
+    <ellipse cx="12" cy="5" rx="8" ry="3" />
+    <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+  </Icon>
+);
+
+export const RefreshIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5" />
+  </Icon>
+);
+
+export const CloudIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M7 19a5 5 0 0 1-.5-10A6 6 0 0 1 18 10a4.5 4.5 0 0 1-.5 9ZM12 16v-5M9.5 13.5 12 11l2.5 2.5" />
+  </Icon>
+);
+
 export const iconMap = {
+  database: DatabaseIcon,
+  refresh: RefreshIcon,
+  cloud: CloudIcon,
   cart: CartIcon,
   box: BoxIcon,
   chart: ChartIcon,

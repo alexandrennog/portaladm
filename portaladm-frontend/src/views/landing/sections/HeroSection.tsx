@@ -3,7 +3,7 @@ import { ChevronIcon } from "@/src/components/ui/Icons";
 import type { LandingContent } from "@/src/models/landing.model";
 import { ScreenMockups } from "../components/ScreenMockups";
 
-export function HeroSection({ title, description, cta }: LandingContent["hero"]) {
+export function HeroSection({ title, description, cta, screens }: LandingContent["hero"]) {
   return (
     <section className="bg-navy text-white">
       <div className="container-page grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-16">
@@ -18,7 +18,7 @@ export function HeroSection({ title, description, cta }: LandingContent["hero"])
             <ChevronIcon className="size-4" />
           </Link>
         </div>
-        <ScreenMockups />
+        <ScreenMockups screens={screens} />
       </div>
     </section>
   );

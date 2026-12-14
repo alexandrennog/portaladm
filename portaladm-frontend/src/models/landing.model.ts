@@ -1,6 +1,6 @@
 export type NavLink = { label: string; href: string };
 
-export type IconName = "cart" | "box" | "chart" | "users" | "rocket" | "settings" | "school" | "headset" | "briefcase";
+export type IconName = "cart" | "box" | "chart" | "users" | "rocket" | "settings" | "school" | "headset" | "briefcase" | "database" | "refresh" | "cloud";
 
 export type TextItem = { title: string; description: string };
 
@@ -11,13 +11,14 @@ export type Feature = {
   tab: string;
   headline: string;
   items: TextItem[];
-  photo: LandingImage;
+  image: LandingImage;
 };
 
 export type Heading = { eyebrow: string; title: string; subtitle?: string };
 
 export type LandingContent = {
-  hero: { title: string; description: string; cta: string };
+  hero: { title: string; description: string; cta: string; screens: LandingImage[] };
+  security: Heading & { items: (TextItem & { icon: IconName })[]; image: LandingImage; modules: LandingImage };
   benefits: { title: string; items: string[] };
   features: Heading & { items: Feature[] };
   profiles: Heading & { items: { icon: IconName; name: string; quote: string; points: TextItem[] }[] };
@@ -32,18 +33,9 @@ export type LandingContent = {
   contact: { title: string; subtitle: string };
 };
 
-/** Fotografia do banco gratuito Pexels (pexels.com/license). */
-function pexels(id: number, alt: string): LandingImage {
-  return {
-    src: `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=720&h=700&fit=crop`,
-    alt,
-    width: 720,
-    height: 700,
-  };
-}
-
 export const navLinks: NavLink[] = [
   { label: "Funcionalidades", href: "/#recursos" },
+  { label: "Segurança", href: "/#seguranca" },
   { label: "Perfis", href: "/#perfis" },
   { label: "Implantação", href: "/#implantacao" },
   { label: "Dúvidas", href: "/#duvidas" },
@@ -55,11 +47,34 @@ export const landingContent: LandingContent = {
     description:
       "O Nascomercio reúne vendas, estoque por grade, comissões e relatórios para lojas de calçados e varejo.",
     cta: "Agendar Demonstração",
+    // da tela de trás para a da frente
+    screens: [
+      { src: "/sistema/estoque.svg", alt: "Relatório de compras, vendas e estoque", width: 1200, height: 590 },
+      { src: "/sistema/compras.svg", alt: "Relatório de pedidos de compra e entregas", width: 1200, height: 540 },
+      { src: "/sistema/caixa.svg", alt: "Tela do caixa do Nascomercio", width: 1200, height: 750 },
+    ],
+  },
+  security: {
+    eyebrow: "Segurança e suporte",
+    title: "Seus dados protegidos e gente para ajudar",
+    items: [
+      { icon: "database", title: "Banco de dados local e seguro", description: "As informações da loja ficam armazenadas no banco de dados instalado no seu próprio ambiente." },
+      { icon: "cloud", title: "Backup local e na nuvem", description: "O backup roda em segundo plano, sem parar o caixa, e o relatório mostra se cada cópia deu certo." },
+      { icon: "refresh", title: "Atualizações do sistema", description: "O Nascomercio recebe atualizações com correções e novas melhorias." },
+      { icon: "headset", title: "Suporte humanizado", description: "Atendimento feito por pessoas que entendem a rotina da sua loja." },
+    ],
+    image: { src: "/sistema/backup.svg", alt: "Relatório de backups local e na nuvem", width: 1200, height: 550 },
+    modules: { src: "/sistema/modulos.svg", alt: "Barra de módulos do Nascomercio", width: 1200, height: 150 },
   },
   benefits: {
     title: "Tudo o que sua loja ganha com o Nascomercio",
     items: [
       "Frente de caixa ágil",
+      "Banco de dados local",
+      "Backup local e na nuvem",
+      "Atualizações do sistema",
+      "Suporte humanizado",
+      "Emissão de NFC-e",
       "Estoque por grade",
       "Comissões por vendedor",
       "Relatórios em tempo real",
@@ -79,10 +94,10 @@ export const landingContent: LandingContent = {
         headline: "Atendimento ágil do provador ao pagamento.",
         items: [
           { title: "Interface intuitiva", description: "Telas simples para a equipe vender sem complicação." },
-          { title: "Venda rápida", description: "Menos tempo no caixa e mais atenção ao cliente." },
+          { title: "Tudo no mesmo caixa", description: "Crediário, troca, devolução e vale sem sair da venda." },
           { title: "Menos erros", description: "A venda registrada na hora mantém os números organizados." },
         ],
-        photo: pexels(6023604, "Pagamento em uma maquininha no balcão da loja"),
+        image: { src: "/sistema/caixa.svg", alt: "Tela do caixa, com venda direta, crediário, troca, devolução e vale", width: 1200, height: 750 },
       },
       {
         icon: "box",
@@ -90,21 +105,21 @@ export const landingContent: LandingContent = {
         headline: "Grade, numeração e cor sob controle.",
         items: [
           { title: "Feito para calçados", description: "Organize numeração, cores, modelos e grades." },
-          { title: "Giro de produtos", description: "Veja o que vende e o que está parado." },
+          { title: "O que repor", description: "O relatório destaca o que esgotou e o que vendeu pouco." },
           { title: "Estoque confiável", description: "Evite erros nas variações de cada modelo." },
         ],
-        photo: pexels(7289707, "Lojista conferindo um par de tênis e caixas de estoque"),
+        image: { src: "/sistema/estoque.svg", alt: "Relatório de compras x vendas x estoque com indicação de reposição", width: 1200, height: 590 },
       },
       {
         icon: "chart",
-        tab: "Relatórios",
-        headline: "Decisões com base em dados reais.",
+        tab: "Compras e Entregas",
+        headline: "Do pedido ao fabricante até a entrega.",
         items: [
-          { title: "Vendas", description: "Acompanhe o desempenho em tempo real." },
-          { title: "Rentabilidade", description: "Entenda quais produtos dão retorno." },
-          { title: "Visão estratégica", description: "Planeje compras e promoções com mais segurança." },
+          { title: "Pedidos x entregas", description: "Veja o que já chegou e o que ainda falta receber." },
+          { title: "Por referência, cor e tamanho", description: "Pares e valores detalhados por fabricante." },
+          { title: "Relatórios para imprimir", description: "Filtre por período e fabricante." },
         ],
-        photo: pexels(7948012, "Análise de gráficos de vendas em um notebook"),
+        image: { src: "/sistema/compras.svg", alt: "Relatório de pedidos de compra x entregas", width: 1200, height: 540 },
       },
       {
         icon: "users",
@@ -115,7 +130,7 @@ export const landingContent: LandingContent = {
           { title: "Desempenho", description: "Compare resultados e acompanhe a evolução." },
           { title: "Transparência", description: "Menos contas manuais no fechamento." },
         ],
-        photo: pexels(8422713, "Vendedor atendendo um cliente na loja"),
+        image: { src: "/sistema/comissoes.svg", alt: "Ilustração da tela de comissões por vendedor", width: 1200, height: 580 },
       },
     ],
   },
@@ -171,6 +186,7 @@ export const landingContent: LandingContent = {
     subtitle: "Compare com o controle manual",
     otherLabel: "Controle manual",
     rows: [
+      { topic: "Seus dados", ours: "Banco local, com backup local e na nuvem", other: "Arquivos sem cópia garantida" },
       { topic: "Estoque", ours: "Numeração, cores, modelos e grades organizados", other: "Planilhas difíceis de manter em dia" },
       { topic: "Vendas", ours: "Frente de caixa ágil e intuitiva", other: "Anotações e lançamentos repetidos" },
       { topic: "Comissões", ours: "Controle por vendedor e desempenho", other: "Cálculo manual no fim do mês" },
@@ -180,6 +196,8 @@ export const landingContent: LandingContent = {
   faq: {
     title: "Perguntas Frequentes",
     items: [
+      { question: "Onde ficam os dados da minha loja?", answer: "Em um banco de dados local. Há também backup, com cópia local e na nuvem." },
+      { question: "O backup atrapalha as vendas?", answer: "Não. Ele é feito em segundo plano e você continua usando o sistema normalmente." },
       { question: "O Nascomercio é só para lojas de calçados?", answer: "Não. Ele foi criado para lojas de calçados, e sua estrutura flexível atende também outros segmentos do varejo." },
       { question: "Como ficam numeração, cores e modelos?", answer: "O estoque é organizado por grade, com numeração, cores e modelos de cada produto." },
       { question: "Consigo acompanhar as comissões da equipe?", answer: "Sim. Há controle detalhado de comissões por vendedor e desempenho." },
