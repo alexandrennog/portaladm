@@ -17,7 +17,8 @@ export type Feature = {
 export type Heading = { eyebrow: string; title: string; subtitle?: string };
 
 export type LandingContent = {
-  hero: { title: string; description: string; cta: string; screens: LandingImage[] };
+  hero: { badge: string; title: string; description: string; cta: string; image: LandingImage; card: LandingImage };
+  grade: Heading & { description: string; points: TextItem[]; image: LandingImage; card: LandingImage };
   security: Heading & { items: (TextItem & { icon: IconName })[]; image: LandingImage; modules: LandingImage };
   benefits: { title: string; items: string[] };
   features: Heading & { items: Feature[] };
@@ -34,25 +35,36 @@ export type LandingContent = {
 };
 
 export const navLinks: NavLink[] = [
+  { label: "Para calçados", href: "/#calcados" },
   { label: "Funcionalidades", href: "/#recursos" },
   { label: "Segurança", href: "/#seguranca" },
-  { label: "Perfis", href: "/#perfis" },
   { label: "Implantação", href: "/#implantacao" },
   { label: "Dúvidas", href: "/#duvidas" },
 ];
 
 export const landingContent: LandingContent = {
   hero: {
-    title: "Mais que um caixa: toda a sua loja em um só sistema.",
+    badge: "Feito para lojas de calçados",
+    title: "Sua loja de calçados organizada, do estoque por grade ao caixa.",
     description:
-      "O Nascomercio reúne vendas, estoque por grade, comissões e relatórios para lojas de calçados e varejo.",
+      "O Nascomercio controla numeração, cores e modelos, vendas, trocas, comissões e relatórios, para você saber o que repor e o que está parado na prateleira.",
     cta: "Agendar Demonstração",
-    // da tela de trás para a da frente
-    screens: [
-      { src: "/sistema/estoque.svg", alt: "Relatório de compras, vendas e estoque", width: 1200, height: 590 },
-      { src: "/sistema/compras.svg", alt: "Relatório de pedidos de compra e entregas", width: 1200, height: 540 },
-      { src: "/sistema/caixa.svg", alt: "Tela do caixa do Nascomercio", width: 1200, height: 750 },
+    image: { src: "/landing/hero-loja.jpg", alt: "Cliente experimentando sapatos em uma loja de calçados", width: 1024, height: 1024 },
+    card: { src: "/sistema/venda.svg", alt: "Ilustração de uma venda finalizada com aviso de reposição do número 36", width: 520, height: 170 },
+  },
+  grade: {
+    eyebrow: "Feito para calçados",
+    title: "Sabe qual número está acabando? O Nascomercio mostra.",
+    description:
+      "Cada modelo tem a sua grade: numeração, cor e referência. Você enxerga o estoque par a par, antes de o cliente pedir o número que não tem.",
+    points: [
+      { title: "Grade por modelo e cor", description: "Numeração, cor e referência de cada par, sem planilha." },
+      { title: "Repor ou liquidar", description: "O relatório compara compras, vendas e estoque e aponta o que esgotou e o que vendeu pouco." },
+      { title: "Troca, devolução e vale", description: "Registre troca, devolução, defeito e vale no próprio caixa." },
+      { title: "Pedidos ao fabricante", description: "Acompanhe o que foi pedido, o que chegou e o que falta receber." },
     ],
+    image: { src: "/landing/vitrine.jpg", alt: "Interior de uma loja de calçados com vitrines organizadas", width: 712, height: 475 },
+    card: { src: "/sistema/grade.svg", alt: "Ilustração do estoque por grade: pares por numeração, com destaque para esgotados e reposição", width: 1000, height: 470 },
   },
   security: {
     eyebrow: "Segurança e suporte",
@@ -67,21 +79,20 @@ export const landingContent: LandingContent = {
     modules: { src: "/sistema/modulos.svg", alt: "Barra de módulos do Nascomercio", width: 1200, height: 150 },
   },
   benefits: {
-    title: "Tudo o que sua loja ganha com o Nascomercio",
+    title: "Pensado para a rotina de quem vende calçados",
     items: [
+      "Grade de numeração",
+      "Cores e modelos",
+      "Troca e devolução",
+      "Crediário e vale",
+      "Pedidos ao fabricante",
+      "Giro por referência",
+      "Comissão por vendedor",
       "Frente de caixa ágil",
+      "Emissão de NFC-e",
       "Banco de dados local",
       "Backup local e na nuvem",
-      "Atualizações do sistema",
       "Suporte humanizado",
-      "Emissão de NFC-e",
-      "Estoque por grade",
-      "Comissões por vendedor",
-      "Relatórios em tempo real",
-      "Giro de produtos",
-      "Rentabilidade",
-      "Menos erros",
-      "Equipe produtiva",
     ],
   },
   features: {
@@ -91,7 +102,7 @@ export const landingContent: LandingContent = {
       {
         icon: "cart",
         tab: "Frente de Caixa",
-        headline: "Atendimento ágil do provador ao pagamento.",
+        headline: "Do provador ao pagamento, sem fila.",
         items: [
           { title: "Interface intuitiva", description: "Telas simples para a equipe vender sem complicação." },
           { title: "Tudo no mesmo caixa", description: "Crediário, troca, devolução e vale sem sair da venda." },
@@ -101,12 +112,12 @@ export const landingContent: LandingContent = {
       },
       {
         icon: "box",
-        tab: "Controle de Estoque",
-        headline: "Grade, numeração e cor sob controle.",
+        tab: "Estoque por Grade",
+        headline: "Cada par no seu número e na sua cor.",
         items: [
-          { title: "Feito para calçados", description: "Organize numeração, cores, modelos e grades." },
+          { title: "Grade por modelo", description: "Organize numeração, cores, modelos e grades dos calçados." },
           { title: "O que repor", description: "O relatório destaca o que esgotou e o que vendeu pouco." },
-          { title: "Estoque confiável", description: "Evite erros nas variações de cada modelo." },
+          { title: "Menos erro na prateleira", description: "O que o sistema mostra é o que está na loja, número por número." },
         ],
         image: { src: "/sistema/estoque.svg", alt: "Relatório de compras x vendas x estoque com indicação de reposição", width: 1200, height: 590 },
       },
@@ -140,22 +151,22 @@ export const landingContent: LandingContent = {
     items: [
       {
         icon: "briefcase",
-        name: "Proprietário",
+        name: "Dono da loja",
         quote: "Do achismo aos números",
         points: [
-          { title: "Relatórios de vendas", description: "Desempenho e rentabilidade em um só lugar." },
-          { title: "Giro de produtos", description: "Saiba onde o dinheiro está parado." },
-          { title: "Visão do negócio", description: "Base para decidir compras e investimentos." },
+          { title: "Compras certas", description: "Compare compras, vendas e estoque antes de pedir ao fabricante." },
+          { title: "Giro por referência", description: "Veja quais modelos saem e quais ficam encalhados." },
+          { title: "Rentabilidade", description: "Entenda o retorno de cada marca e de cada modelo." },
         ],
       },
       {
         icon: "users",
         name: "Gerente",
-        quote: "A loja organizada",
+        quote: "A loja em ordem",
         points: [
-          { title: "Estoque por grade", description: "Numeração, cores e modelos sem confusão." },
+          { title: "Grade sempre certa", description: "Numeração, cores e modelos sem confusão." },
           { title: "Comissões", description: "Acompanhamento por vendedor." },
-          { title: "Produtividade", description: "Rotina mais simples para a equipe." },
+          { title: "Reposição", description: "Saiba o que repor antes de esgotar o número." },
         ],
       },
       {
@@ -164,8 +175,8 @@ export const landingContent: LandingContent = {
         quote: "Mais tempo para o cliente",
         points: [
           { title: "Frente de caixa ágil", description: "Venda em uma interface intuitiva." },
-          { title: "Consulta de estoque", description: "Confira o número e a cor disponíveis." },
-          { title: "Comissão visível", description: "Desempenho registrado a cada venda." },
+          { title: "Consulta de numeração", description: "Veja se o número e a cor pedidos estão no estoque." },
+          { title: "Trocas sem confusão", description: "Troca, devolução e vale no próprio caixa." },
         ],
       },
     ],
@@ -176,7 +187,7 @@ export const landingContent: LandingContent = {
     subtitle: "Você não recebe um sistema em branco para configurar por conta própria.",
     items: [
       { icon: "rocket", title: "Conversa inicial", description: "Entendemos como a sua loja vende e controla o estoque hoje." },
-      { icon: "settings", title: "Configuração", description: "Cadastro de produtos, grades e equipe de vendas." },
+      { icon: "settings", title: "Configuração", description: "Cadastro de fabricantes, produtos, grades de numeração e equipe de vendas." },
       { icon: "school", title: "Treinamento", description: "A equipe aprende a usar o caixa, o estoque e os relatórios." },
       { icon: "headset", title: "Acompanhamento", description: "Atendimento para dúvidas e ajustes no dia a dia." },
     ],
@@ -187,8 +198,8 @@ export const landingContent: LandingContent = {
     otherLabel: "Controle manual",
     rows: [
       { topic: "Seus dados", ours: "Banco local, com backup local e na nuvem", other: "Arquivos sem cópia garantida" },
-      { topic: "Estoque", ours: "Numeração, cores, modelos e grades organizados", other: "Planilhas difíceis de manter em dia" },
-      { topic: "Vendas", ours: "Frente de caixa ágil e intuitiva", other: "Anotações e lançamentos repetidos" },
+      { topic: "Estoque", ours: "Grade por modelo, com numeração e cor de cada par", other: "Planilha com uma linha para cada tamanho" },
+      { topic: "Vendas", ours: "Caixa com troca, devolução e vale", other: "Trocas e vales anotados à mão" },
       { topic: "Comissões", ours: "Controle por vendedor e desempenho", other: "Cálculo manual no fim do mês" },
       { topic: "Relatórios", ours: "Vendas, giro e rentabilidade em tempo real", other: "Números montados depois, à mão" },
     ],

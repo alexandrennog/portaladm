@@ -140,3 +140,62 @@ export const iconMap = {
   headset: HeadsetIcon,
   briefcase: BriefcaseIcon,
 };
+
+export const HomeIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10" />
+  </Icon>
+);
+
+export const KeyIcon = (props: Props) => (
+  <Icon {...props}>
+    <circle cx="8" cy="15" r="4" />
+    <path d="m11 12 9-9M16 7l3 3M14 9l2 2" />
+  </Icon>
+);
+
+export const MenuIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Icon>
+);
+
+export const ShoeIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M2 17v-5.500c0-.6.4-1.100 1-1.200l2.500-.5 2.200 2.200c.5.500 1.200.6 1.800.3L12 11l1.500 1.500c.9.900 2.100 1.400 3.300 1.500l3.200.3c1.100.1 2 1 2 2.100V17Z" />
+    <path d="M2 20h20M9.500 14.500l1.500-1.500M12.500 15.500 14 14" />
+  </Icon>
+);
+
+export const MailIcon = (props: Props) => (
+  <Icon {...props}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </Icon>
+);
+
+export const LockIcon = (props: Props) => (
+  <Icon {...props}>
+    <rect x="4" y="10" width="16" height="11" rx="2" />
+    <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.500v2" />
+  </Icon>
+);
+
+export const EyeIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icon>
+);
+
+export const EyeOffIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M3 3l18 18M10.600 6.100A9.700 9.700 0 0 1 12 6c6.400 0 10 6 10 6a17 17 0 0 1-3.200 3.800M6.500 7.600A16.800 16.800 0 0 0 2 12s3.600 7 10 7c1.600 0 3-.4 4.300-1M9.900 9.900a3 3 0 0 0 4.200 4.200" />
+  </Icon>
+);
+
+export const ArrowLeftIcon = (props: Props) => (
+  <Icon {...props}>
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </Icon>
+);

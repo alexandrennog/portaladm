@@ -13,9 +13,7 @@ const lexend = Lexend({
 });
 
 export const metadata: Metadata = {
-  title: "Nascomercio | Gestão completa para sua loja",
-  description:
-    "Solução de gestão para lojas de calçados e varejo: vendas, estoque, comissões e relatórios.",
+  title: "Nascom",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

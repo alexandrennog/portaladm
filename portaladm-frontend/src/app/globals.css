@@ -86,3 +86,18 @@ body {
     display: none;
   }
 }
+
+/* Cartões flutuando de leve na tela de login */
+.float-card {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-card {
+    animation: none;
+  }
+}

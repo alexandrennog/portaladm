@@ -3,6 +3,7 @@ import type { LandingPageData } from "@/src/controllers/landing.controller";
 import { AboutSection } from "./sections/AboutSection";
 import { BenefitsSection } from "./sections/BenefitsSection";
 import { ContactSection } from "./sections/ContactSection";
+import { GradeSection } from "./sections/GradeSection";
 import { FaqSection } from "./sections/FaqSection";
 import { FeaturesSection } from "./sections/FeaturesSection";
 import { HeroSection } from "./sections/HeroSection";
@@ -15,6 +16,7 @@ export function LandingView({ content, site, navLinks, whatsappUrl }: LandingPag
     <LandingLayout site={site} navLinks={navLinks} whatsappUrl={whatsappUrl}>
       <HeroSection {...content.hero} />
       <BenefitsSection {...content.benefits} />
+      <GradeSection {...content.grade} />
       <FeaturesSection {...content.features} />
       <SecuritySection {...content.security} />
       <ProfilesSection {...content.profiles} />
