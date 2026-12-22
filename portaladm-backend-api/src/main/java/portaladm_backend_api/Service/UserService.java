@@ -9,7 +9,7 @@ import portaladm_backend_api.DTO.CreateUserRequest;
 import portaladm_backend_api.DTO.UserResponse;
 import portaladm_backend_api.dateBase.Model.User;
 import portaladm_backend_api.dateBase.Repository.UserRepository;
-import portaladm_backend_api.utils.EmailAlreadyInUseException;
+import portaladm_backend_api.exception.EmailAlreadyInUseException;
 
 @Service
 public class UserService {
