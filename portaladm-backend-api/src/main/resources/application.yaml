@@ -1,3 +1,18 @@
 spring:
   application:
     name: portaladm-backend-api
+
+  # Conexão com o PostgreSQL do docker-compose.yml. Cada valor pode ser trocado
+  # por variável de ambiente (os padrões batem com o .env.example).
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:portaladm}
+    username: ${DB_USER:portaladm}
+    password: ${DB_PASSWORD:portaladm123}
+
+  jpa:
+    hibernate:
+      # "update" cria e ajusta as tabelas sozinho. Bom para desenvolver;
+      # em produção troque por migrations (Flyway ou Liquibase) e use "validate".
+      ddl-auto: update
+    # Não mantém a sessão do banco aberta durante a renderização da resposta.
+    open-in-view: false

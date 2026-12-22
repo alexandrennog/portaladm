@@ -1,0 +1,29 @@
+# Banco de dados para desenvolvimento.
+#   subir:    docker compose up -d
+#   parar:    docker compose down          (os dados ficam no volume)
+#   apagar tudo, inclusive os dados:  docker compose down -v
+name: portaladm
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: portaladm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-portaladm}
+      POSTGRES_USER: ${DB_USER:-portaladm}
+      # Senha de desenvolvimento. Para trocar, defina DB_PASSWORD no arquivo .env
+      # (veja o .env.example) e apague o volume uma vez: docker compose down -v
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-portaladm123}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
