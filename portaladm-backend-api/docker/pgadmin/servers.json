@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Portaladm (local)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "portaladm",
+      "Username": "portaladm",
+      "SSLMode": "prefer"
+    }
+  }
+}
