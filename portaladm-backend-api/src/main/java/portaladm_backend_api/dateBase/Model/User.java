@@ -45,6 +45,12 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    /** Muda só os dados do perfil. A senha tem o próprio fluxo. */
+    public void update(String name, String email) {
+        this.name = name;
+        this.email = email;
+    }
+
     @PrePersist
     void onCreate() {
         this.createdAt = Instant.now();
