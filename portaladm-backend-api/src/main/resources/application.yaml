@@ -16,3 +16,9 @@ spring:
       ddl-auto: update
     # Não mantém a sessão do banco aberta durante a renderização da resposta.
     open-in-view: false
+
+# Login do painel.
+portaladm:
+  auth:
+    # Quanto tempo a sessão vale depois do login (12h, 30m, 7d...).
+    session-ttl: ${SESSION_TTL:12h}

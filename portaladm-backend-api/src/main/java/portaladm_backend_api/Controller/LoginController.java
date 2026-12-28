@@ -1,0 +1,60 @@
+package portaladm_backend_api.Controller;
+
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+import portaladm_backend_api.DTO.ChangePasswordRequest;
+import portaladm_backend_api.DTO.LoginRequest;
+import portaladm_backend_api.DTO.LoginResponse;
+import portaladm_backend_api.DTO.UserResponse;
+import portaladm_backend_api.Service.AuthService;
+import portaladm_backend_api.utils.AuthInterceptor;
+import portaladm_backend_api.utils.CurrentUser;
+
+@RestController
+@RequestMapping("api/v1/auth")
+public class LoginController {
+
+    private final AuthService authService;
+
+    public LoginController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    /** Única rota de /api que não exige token. */
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        // no-store: a resposta tem o token e não pode ficar em cache de proxy ou navegador.
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(authService.login(request));
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@RequestAttribute(AuthInterceptor.CURRENT_USER) CurrentUser current) {
+        authService.logout(current);
+    }
+
+    /** Quem está logado. O painel usa para saber se a sessão ainda vale. */
+    @GetMapping("/me")
+    public UserResponse me(@RequestAttribute(AuthInterceptor.CURRENT_USER) CurrentUser current) {
+        return authService.me(current);
+    }
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(
+            @RequestAttribute(AuthInterceptor.CURRENT_USER) CurrentUser current,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(current, request);
+    }
+}

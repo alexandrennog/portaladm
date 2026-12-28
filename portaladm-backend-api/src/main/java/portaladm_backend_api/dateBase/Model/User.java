@@ -51,6 +51,11 @@ public class User {
         this.email = email;
     }
 
+    /** Recebe o hash já pronto (BCrypt). Nunca a senha em texto. */
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     @PrePersist
     void onCreate() {
         this.createdAt = Instant.now();

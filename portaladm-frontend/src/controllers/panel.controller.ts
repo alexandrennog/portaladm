@@ -6,9 +6,9 @@ import { adminTabs, type PanelStat } from "@/src/models/panel.model";
 import type { TerminalRow } from "@/src/models/terminal.model";
 import { isMockData, listBackups, listCustomers, listLeads, listLicenses, listTerminals } from "@/src/services/panel.service";
 
-/** Marca da moldura do painel (não depende da API). */
+/** Marca da moldura do painel (não depende da API). O usuário logado vem de AccountMenu. */
 export function getPanelShell() {
-  return { brand: siteConfig.brand, user: { name: "Administrador" } };
+  return { brand: siteConfig.brand };
 }
 
 /** Junta os dados dos services e calcula os indicadores do painel. */

@@ -24,7 +24,7 @@ Para criar uma aba, adicione o item em `adminTabs` e uma view em `src/views/pane
 ### Dados do painel (exemplo agora, real depois)
 
 `PANEL_DATA_SOURCE=mock` (padrão) usa os dados de exemplo de `src/services/panel/mock.ts`, com um aviso amarelo na tela.
-Com `PANEL_DATA_SOURCE=api`, `src/services/panel.service.ts` lê `PANEL_API_URL` e `PANEL_API_TOKEN` e chama:
+Com `PANEL_DATA_SOURCE=api`, `src/services/panel.service.ts` lê `PANEL_API_URL` e chama, com o token da sessão de quem está logado:
 
 | Endpoint | Resposta (lista JSON) |
 | --- | --- |
@@ -45,12 +45,28 @@ Hoje o formulário só envia o contato para `CONTACT_WEBHOOK_URL` (`services/con
 A troca de situação passa por `controllers/leads.controller.ts` e `services/auth.ts` (`canManagePanel`): com dados reais as alterações ficam **bloqueadas** até existir login. Troque o corpo de `canManagePanel` pela verificação da sessão.
 No modo mock, as situações alteradas ficam só na memória do servidor e voltam ao padrão ao reiniciá-lo.
 
-### Login (só a tela por enquanto)
+### Login e sessão
 
-`/login` tem o formulário (`views/login/components/LoginForm.tsx`) e valida só o formato do email e se a senha foi preenchida. A autenticação **não está ligada**: `signIn` em `controllers/auth.controller.ts` termina com um `TODO` e devolve "O login ainda não está conectado". Ali entram a conferência de email e senha, a sessão (cookie httpOnly) e o `redirect("/panel/adm")`.
+Fluxo: `/login` (`views/login`) → `signIn` em `controllers/auth.controller.ts` → `POST {PANEL_API_URL}/auth/login` (`services/auth.ts`) → a API devolve um token de sessão → ele vai para um **cookie httpOnly** (`services/session.ts`, nome em `config/session.config.ts`) → `redirect("/panel/adm")`.
+O navegador nunca vê o token: só o servidor do Next lê o cookie e o envia à API como `Authorization: Bearer`.
+
+Três camadas protegem `/panel/**`:
+1. `src/proxy.ts`: sem cookie, redireciona para `/login` antes de renderizar.
+2. `app/panel/adm/page.tsx`: confere a sessão na API (`getCurrentUser`, `GET /auth/me`) a cada acesso. Token vencido ou encerrado volta para `/login`.
+3. A API recusa (401) qualquer pedido sem token válido.
+
+O botão **Sair** (`components/layouts/panel/AccountMenu.tsx`) chama `signOut`: encerra a sessão na API e apaga o cookie.
+`canManagePanel` (`services/auth.ts`) libera a troca de situação dos leads para qualquer usuário logado.
+Errar a senha 5 vezes trava o email por 15 minutos (a API responde 429 e a tela mostra o aviso).
+O login **sempre** usa a API, mesmo com `PANEL_DATA_SOURCE=mock`: suba a API (e o Postgres) antes de testar a tela.
 O botão "Esqueceu a senha?" abre um email para `siteConfig.email`; troque por um fluxo real quando houver.
 
-Atenção: o painel continua aberto, sem sessão. Antes de colocar dados reais, proteja `/panel/**` (por exemplo com `proxy.ts` e sessão).
+Primeiro acesso: a API libera `POST /api/v1/user` sem login **somente enquanto não existe nenhum usuário**. Crie o administrador:
+
+```
+curl -X POST http://localhost:8080/api/v1/user -H "Content-Type: application/json" \
+  -d '{"name":"Seu Nome","email":"voce@empresa.com","password":"uma-senha-forte"}'
+```
 
 ## Variáveis de ambiente (`.env.local`)
 
@@ -59,6 +75,8 @@ CONTACT_WEBHOOK_URL=             # recebe o formulário via POST (JSON)
 NEXT_PUBLIC_WHATSAPP_NUMBER=     # ex.: 5585999999999
 NEXT_PUBLIC_FACEBOOK_URL=
 NEXT_PUBLIC_INSTAGRAM_URL=
+PANEL_API_URL=                   # ex.: http://localhost:8080/api/v1 (login e dados do painel)
+PANEL_DATA_SOURCE=mock           # ou api
 ```
 
 ## Imagens

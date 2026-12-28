@@ -16,7 +16,9 @@ import portaladm_backend_api.DTO.UpdateUserRequest;
 import portaladm_backend_api.DTO.UserResponse;
 import portaladm_backend_api.dateBase.Model.User;
 import portaladm_backend_api.dateBase.Repository.UserRepository;
+import portaladm_backend_api.dateBase.Repository.UserSessionRepository;
 import portaladm_backend_api.exception.EmailAlreadyInUseException;
+import portaladm_backend_api.exception.InvalidRequestException;
 import portaladm_backend_api.exception.ResourceNotFoundException;
 
 @Service
@@ -27,10 +29,12 @@ public class UserService {
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"));
 
     private final UserRepository users;
+    private final UserSessionRepository sessions;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository users, UserSessionRepository sessions, PasswordEncoder passwordEncoder) {
         this.users = users;
+        this.sessions = sessions;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -73,9 +77,18 @@ public class UserService {
         return save(user);
     }
 
+    /**
+     * Apaga o usuário e encerra as sessões dele. Ninguém apaga o próprio usuário: assim sempre sobra
+     * alguém para entrar (e o cadastro do primeiro usuário, que só abre com a tabela vazia, nunca reabre).
+     */
     @Transactional
-    public void delete(UUID id) {
-        users.delete(find(id));
+    public void delete(UUID id, UUID currentUserId) {
+        if (id.equals(currentUserId)) {
+            throw new InvalidRequestException("Você não pode apagar o seu próprio usuário.");
+        }
+        User user = find(id);
+        sessions.revokeAllOf(id);
+        users.delete(user);
     }
 
     private User find(UUID id) {

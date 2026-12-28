@@ -12,7 +12,7 @@ export async function changeLeadStatus(id: string, status: string): Promise<Lead
     return { ok: false, message: "Pedido inválido." };
   }
   if (!(await canManagePanel())) {
-    return { ok: false, message: "Alterações ficam bloqueadas até o painel ter login." };
+    return { ok: false, message: "Sua sessão expirou. Entre novamente para alterar." };
   }
   try {
     await setLeadStatus(id, status);
