@@ -20,7 +20,7 @@ import portaladm_backend_api.exception.TooManyAttemptsException;
 @Component
 public class LoginAttemptLimiter {
 
-    static final int MAX_ATTEMPTS = 5;
+    public static final int MAX_ATTEMPTS = 5;
     static final Duration WINDOW = Duration.ofMinutes(15);
     private static final int CLEANUP_THRESHOLD = 10_000;
 

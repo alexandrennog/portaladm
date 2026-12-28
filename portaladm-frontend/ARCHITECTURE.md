@@ -53,7 +53,7 @@ O navegador nunca vê o token: só o servidor do Next lê o cookie e o envia à 
 Três camadas protegem `/panel/**`:
 1. `src/proxy.ts`: sem cookie, redireciona para `/login` antes de renderizar.
 2. `app/panel/adm/page.tsx`: confere a sessão na API (`getCurrentUser`, `GET /auth/me`) a cada acesso. Token vencido ou encerrado volta para `/login`.
-3. A API recusa (401) qualquer pedido sem token válido.
+3. A API (Spring Security) recusa com 401 qualquer pedido sem token válido.
 
 O botão **Sair** (`components/layouts/panel/AccountMenu.tsx`) chama `signOut`: encerra a sessão na API e apaga o cookie.
 `canManagePanel` (`services/auth.ts`) libera a troca de situação dos leads para qualquer usuário logado.
@@ -61,12 +61,17 @@ Errar a senha 5 vezes trava o email por 15 minutos (a API responde 429 e a tela 
 O login **sempre** usa a API, mesmo com `PANEL_DATA_SOURCE=mock`: suba a API (e o Postgres) antes de testar a tela.
 O botão "Esqueceu a senha?" abre um email para `siteConfig.email`; troque por um fluxo real quando houver.
 
-Primeiro acesso: a API libera `POST /api/v1/user` sem login **somente enquanto não existe nenhum usuário**. Crie o administrador:
+Primeiro acesso: a API (Spring Security) exige login em tudo, menos `POST /api/v1/auth/login` e `POST /api/v1/auth/setup`. O `setup` cria o primeiro administrador e **só funciona enquanto não existe nenhum usuário** (depois responde 403). Novos usuários entram por `POST /api/v1/user`, já logado:
 
 ```
-curl -X POST http://localhost:8080/api/v1/user -H "Content-Type: application/json" \
+curl -X POST http://localhost:8080/api/v1/auth/setup -H "Content-Type: application/json" \
   -d '{"name":"Seu Nome","email":"voce@empresa.com","password":"uma-senha-forte"}'
 ```
+
+## Testes
+
+`npm test` roda os testes unitários (Vitest, pasta `tests/`, espelhando `src/`): validação do login, chamadas à API (`services/auth.ts`, `services/panel/api.ts`), cookie de sessão, ações `signIn`/`signOut` e o `proxy.ts`. A API e o cookie são simulados, então não precisam de servidor.
+`npm run test:watch` refaz os testes a cada alteração. Para ver o fluxo real (formulário, cookie, painel), suba o Postgres, a API e o `npm run dev`.
 
 ## Variáveis de ambiente (`.env.local`)
 

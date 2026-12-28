@@ -121,12 +121,6 @@ public class AuthService {
         sessions.revokeOthers(user.getId(), current.sessionId());
     }
 
-    /** Enquanto não existe nenhum usuário, o cadastro do primeiro é liberado (veja o AuthInterceptor). */
-    @Transactional(readOnly = true)
-    public boolean hasNoUsers() {
-        return users.count() == 0;
-    }
-
     private boolean matches(String rawPassword, String hash) {
         if (rawPassword.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             return false;

@@ -6,6 +6,10 @@ import org.springframework.http.HttpStatus;
 public class ForbiddenException extends ApiException {
 
     public ForbiddenException() {
-        super(HttpStatus.FORBIDDEN, "Acesso negado", "Você não tem permissão para esta ação.");
+        this("Você não tem permissão para esta ação.");
+    }
+
+    public ForbiddenException(String message) {
+        super(HttpStatus.FORBIDDEN, "Acesso negado", message);
     }
 }

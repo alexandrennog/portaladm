@@ -18,6 +18,7 @@ import portaladm_backend_api.dateBase.Model.User;
 import portaladm_backend_api.dateBase.Repository.UserRepository;
 import portaladm_backend_api.dateBase.Repository.UserSessionRepository;
 import portaladm_backend_api.exception.EmailAlreadyInUseException;
+import portaladm_backend_api.exception.ForbiddenException;
 import portaladm_backend_api.exception.InvalidRequestException;
 import portaladm_backend_api.exception.ResourceNotFoundException;
 
@@ -47,6 +48,18 @@ public class UserService {
 
         User user = new User(request.name(), request.email(), passwordEncoder.encode(request.password()));
         return save(user);
+    }
+
+    /**
+     * Cadastro do primeiro administrador, liberado sem login só enquanto não existe nenhum usuário.
+     * Depois disso, qualquer tentativa recebe 403 e novos usuários só entram por POST /api/v1/user (com login).
+     */
+    @Transactional
+    public UserResponse createFirstUser(CreateUserRequest request) {
+        if (users.count() > 0) {
+            throw new ForbiddenException("O cadastro inicial já foi feito. Entre com um usuário existente.");
+        }
+        return create(request);
     }
 
     /** {@code search} é opcional. Página fora dos limites é ajustada: tamanho de 1 a 100, página a partir de 0. */
