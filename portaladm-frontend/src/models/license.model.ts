@@ -8,6 +8,7 @@ export type License = {
   terminalLimit: number;
   expiresAt: string;
   status: LicenseStatus;
+  blocked: boolean;
 };
 
 export type LicenseRow = License & { customerName: string; terminalsInUse: number };

@@ -21,14 +21,14 @@ export function listCustomers(): Customer[] {
 
 export function listLicenses(): License[] {
   return [
-    { id: "l1", key: "NSC-7F3A-91BC", customerId: "c1", plan: "Profissional", terminalLimit: 3, expiresAt: "2027-08-14", status: "active" },
-    { id: "l2", key: "NSC-2D8E-40AF", customerId: "c2", plan: "Básico", terminalLimit: 1, expiresAt: "2026-12-28", status: "expiring" },
-    { id: "l3", key: "NSC-9B61-C27D", customerId: "c3", plan: "Rede", terminalLimit: 8, expiresAt: "2027-03-02", status: "active" },
-    { id: "l4", key: "NSC-51CE-7A08", customerId: "c4", plan: "Profissional", terminalLimit: 2, expiresAt: "2026-12-05", status: "expired" },
-    { id: "l5", key: "NSC-E4A7-3B96", customerId: "c5", plan: "Profissional", terminalLimit: 3, expiresAt: "2027-05-20", status: "active" },
-    { id: "l6", key: "NSC-08F2-D5E1", customerId: "c6", plan: "Básico", terminalLimit: 1, expiresAt: "2027-01-09", status: "expiring" },
-    { id: "l7", key: "NSC-C3D9-62A4", customerId: "c7", plan: "Básico", terminalLimit: 2, expiresAt: "2026-10-30", status: "blocked" },
-    { id: "l8", key: "NSC-6A15-B8F0", customerId: "c8", plan: "Básico", terminalLimit: 1, expiresAt: "2027-06-11", status: "active" },
+    { id: "l1", key: "NSC-7F3A-91BC", customerId: "c1", plan: "Profissional", terminalLimit: 3, expiresAt: "2027-08-14", status: "active", blocked: false },
+    { id: "l2", key: "NSC-2D8E-40AF", customerId: "c2", plan: "Básico", terminalLimit: 1, expiresAt: "2026-12-28", status: "expiring", blocked: false },
+    { id: "l3", key: "NSC-9B61-C27D", customerId: "c3", plan: "Rede", terminalLimit: 8, expiresAt: "2027-03-02", status: "active", blocked: false },
+    { id: "l4", key: "NSC-51CE-7A08", customerId: "c4", plan: "Profissional", terminalLimit: 2, expiresAt: "2026-12-05", status: "expired", blocked: false },
+    { id: "l5", key: "NSC-E4A7-3B96", customerId: "c5", plan: "Profissional", terminalLimit: 3, expiresAt: "2027-05-20", status: "active", blocked: false },
+    { id: "l6", key: "NSC-08F2-D5E1", customerId: "c6", plan: "Básico", terminalLimit: 1, expiresAt: "2027-01-09", status: "expiring", blocked: false },
+    { id: "l7", key: "NSC-C3D9-62A4", customerId: "c7", plan: "Básico", terminalLimit: 2, expiresAt: "2026-10-30", status: "blocked", blocked: true },
+    { id: "l8", key: "NSC-6A15-B8F0", customerId: "c8", plan: "Básico", terminalLimit: 1, expiresAt: "2027-06-11", status: "active", blocked: false },
   ];
 }
 

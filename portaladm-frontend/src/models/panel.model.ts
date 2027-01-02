@@ -15,3 +15,6 @@ export const adminTabs: PanelTab[] = [
   { id: "backups", label: "Backups", icon: "cloud", description: "Últimos backups de cada cliente, local e na nuvem." },
   { id: "settings", label: "Configurações", icon: "settings", description: "Usuários e preferências do painel." },
 ];
+
+/** Usuário do painel (lista da aba Configurações). */
+export type PanelUser = { id: string; name: string; email: string; createdAt: string };

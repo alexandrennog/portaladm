@@ -4,7 +4,8 @@ import type { CustomerRow } from "@/src/models/customer.model";
 import type { LicenseRow } from "@/src/models/license.model";
 import { adminTabs, type PanelStat } from "@/src/models/panel.model";
 import type { TerminalRow } from "@/src/models/terminal.model";
-import { isMockData, listBackups, listCustomers, listLeads, listLicenses, listTerminals } from "@/src/services/panel.service";
+import { getCurrentUser } from "@/src/services/auth";
+import { isMockData, listBackups, listCustomers, listLeads, listLicenses, listTerminals, listUsers } from "@/src/services/panel.service";
 
 /** Marca da moldura do painel (não depende da API). O usuário logado vem de AccountMenu. */
 export function getPanelShell() {
@@ -13,12 +14,14 @@ export function getPanelShell() {
 
 /** Junta os dados dos services e calcula os indicadores do painel. */
 export async function getAdminPanel() {
-  const [customers, rawLicenses, rawTerminals, rawBackups, rawLeads] = await Promise.all([
+  const [customers, rawLicenses, rawTerminals, rawBackups, rawLeads, users, me] = await Promise.all([
     listCustomers(),
     listLicenses(),
     listTerminals(),
     listBackups(),
     listLeads(),
+    listUsers(),
+    getCurrentUser(),
   ]);
   const customerName = (id: string) => customers.find((customer) => customer.id === id)?.name ?? "—";
 
@@ -55,7 +58,7 @@ export async function getAdminPanel() {
     { label: "Licenças válidas", value: String(valid), hint: `de ${licenses.length} cadastradas` },
     { label: "A vencer em 30 dias", value: String(expiring), hint: "Renovar com o cliente" },
     { label: "Clientes", value: String(customers.length), hint: "Empresas cadastradas" },
-    { label: "Terminais online", value: `${online}/${terminals.length}`, hint: "Comunicaram hoje" },
+    { label: "Terminais online", value: `${online}/${terminals.length}`, hint: "Comunicaram nos últimos 15 min" },
   ];
 
   const attention = licenses
@@ -72,6 +75,9 @@ export async function getAdminPanel() {
     backups,
     leads,
     attention,
+    users,
+    currentUserId: me?.id ?? "",
+    customerOptions: customers.map((customer) => ({ value: customer.id, label: customer.name })),
   };
 }
 

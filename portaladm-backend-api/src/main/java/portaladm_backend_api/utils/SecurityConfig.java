@@ -15,7 +15,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import portaladm_backend_api.Service.AuthService;
 
 /**
- * Segurança da API: tudo exige login (token Bearer), menos o login e o cadastro do primeiro administrador.
+ * Segurança da API: tudo exige login (token Bearer), menos o login, o cadastro do primeiro administrador
+ * e o formulário de demonstração do site.
  * A sessão é guardada no banco (AuthService), então aqui o Spring Security fica sem estado (STATELESS).
  */
 @Configuration
@@ -35,6 +36,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/setup").permitAll()
+                        // Formulário de demonstração do site. Única gravação pública: tem campos fixos e limite de pedidos.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/leads").permitAll()
                         // Página de erro do Spring Boot: sem isto um erro interno viraria 401.
                         .requestMatchers("/error").permitAll()
                         // O resto (inclusive rotas que não existem) exige login. Rota nova já nasce protegida.

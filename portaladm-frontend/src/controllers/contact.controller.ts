@@ -27,10 +27,14 @@ export async function sendContact(
     return { status: "error", feedback: "Revise os campos destacados.", errors, values };
   }
 
-  if (!(await deliverContact(values))) {
+  const delivery = await deliverContact(values);
+  if (delivery !== "sent") {
     return {
       status: "error",
-      feedback: `Não foi possível enviar agora. Escreva para ${siteConfig.email}.`,
+      feedback:
+        delivery === "busy"
+          ? `Recebemos pedidos demais em pouco tempo. Tente de novo mais tarde ou escreva para ${siteConfig.email}.`
+          : `Não foi possível enviar agora. Escreva para ${siteConfig.email}.`,
       errors: {},
       values,
     };

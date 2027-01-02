@@ -5,7 +5,9 @@ import { useOptimistic, useState, useTransition } from "react";
 import { DataTable } from "@/src/components/ui/DataTable";
 import { changeLeadStatus } from "@/src/controllers/leads.controller";
 import { formatDateTime } from "@/src/helpers/format";
+import { fieldsFor } from "@/src/models/crud.model";
 import { toWhatsappNumber, whatsappLink } from "@/src/helpers/whatsapp";
+import { NewRecordButton, RecordActions } from "./RecordForms";
 import { isLeadStatus, leadStatuses, leadStatusLabel, type Lead, type LeadStatus } from "@/src/models/lead.model";
 
 const selectTone: Record<LeadStatus, string> = {
@@ -34,10 +36,12 @@ export function LeadsTab({ leads }: { leads: Lead[] }) {
       setOptimistic({ id, status });
       const result = await changeLeadStatus(id, status);
       if (result.ok) router.refresh();
+      else if (result.expired) router.replace("/login");
       else setError(result.message);
     });
   }
 
+  const fields = fieldsFor("leads", "create");
   const count = (status: LeadStatus) => items.filter((lead) => lead.status === status).length;
   const search = normalize(query.trim());
   const visible = items.filter(
@@ -69,14 +73,17 @@ export function LeadsTab({ leads }: { leads: Lead[] }) {
             </button>
           ))}
         </div>
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar nome, empresa ou email"
-          aria-label="Buscar leads"
-          className="w-full rounded-lg border border-gray-200 px-3.5 py-2 text-sm lg:w-80"
-        />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar nome, empresa ou email"
+            aria-label="Buscar leads"
+            className="w-full rounded-lg border border-gray-200 px-3.5 py-2 text-sm sm:w-72"
+          />
+          <NewRecordButton resource="leads" fields={fields} label="Novo lead" />
+        </div>
       </div>
 
       <p role="alert" className={error ? "mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700" : "sr-only"}>
@@ -135,6 +142,12 @@ export function LeadsTab({ leads }: { leads: Lead[] }) {
                     </option>
                   ))}
                 </select>
+              ),
+            },
+            {
+              header: "Ações",
+              cell: (row) => (
+                <RecordActions resource="leads" id={row.id} row={row} fields={fields} subject={`o lead ${row.name} (${row.company})`} />
               ),
             },
           ]}

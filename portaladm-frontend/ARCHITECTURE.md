@@ -21,29 +21,34 @@ O layout raiz (`src/app/layout.tsx`) só tem `<html>`, fontes e CSS. Landing e p
 O painel é uma página única: as abas (`src/models/panel.model.ts`) trocam o conteúdo sem mudar de rota, e `/panel/adm#licenses` abre direto na aba.
 Para criar uma aba, adicione o item em `adminTabs` e uma view em `src/views/panel/adm/` e use-a em `AdminPanelView.tsx`.
 
-### Dados do painel (exemplo agora, real depois)
+### Dados do painel
 
-`PANEL_DATA_SOURCE=mock` (padrão) usa os dados de exemplo de `src/services/panel/mock.ts`, com um aviso amarelo na tela.
-Com `PANEL_DATA_SOURCE=api`, `src/services/panel.service.ts` lê `PANEL_API_URL` e chama, com o token da sessão de quem está logado:
+`PANEL_DATA_SOURCE=api` (padrão) lê e grava na API (`PANEL_API_URL`, com o token da sessão de quem está logado). `PANEL_DATA_SOURCE=mock` mostra dados de exemplo (`src/services/panel/mock.ts`) com um aviso amarelo; nesse modo **nada é gravado** (a tela explica).
 
-| Endpoint | Resposta (lista JSON) |
-| --- | --- |
-| `GET /customers` | `Customer[]` em `models/customer.model.ts` |
-| `GET /licenses` | `License[]` em `models/license.model.ts` |
-| `GET /terminals` | `Terminal[]` em `models/terminal.model.ts` |
-| `GET /backups` | `Backup[]` em `models/backup.model.ts` |
-| `GET /leads` | `Lead[]` em `models/lead.model.ts` |
-| `PATCH /leads/:id` | recebe `{ "status": "new" \| "contacted" \| "demo" \| "won" \| "lost" }` |
+| Cadastro | Leitura | Escrita |
+| --- | --- | --- |
+| Clientes | `GET /customers` | `POST /customers`, `PUT` e `DELETE /customers/:id` |
+| Licenças | `GET /licenses` | `POST /licenses`, `PUT` e `DELETE /licenses/:id`, `PATCH /licenses/:id {blocked}`, `POST /licenses/:id/renew {months}` |
+| Terminais | `GET /terminals` | `POST /terminals`, `PUT` e `DELETE /terminals/:id` |
+| Backups | `GET /backups` | `POST /backups`, `PUT` e `DELETE /backups/:id` |
+| Leads | `GET /leads` | `POST /leads`, `PUT` e `DELETE /leads/:id`, `PATCH /leads/:id {status}` |
+| Usuários | `GET /user` | `POST /user`, `PUT` e `DELETE /user/:id`, `PUT /auth/password` |
 
-Datas em ISO (`2026-12-17` ou `2026-12-17T18:12`). Se a API usar outros nomes de campo, converta em `panel.service.ts`; controllers e views não mudam.
-Falha na API mostra a tela de erro, e os detalhes vão para o log do servidor. Veja `.env.example`.
+Listas são arrays JSON (formato dos tipos em `src/models`); datas ISO no horário de Fortaleza (`2026-12-17` ou `2026-12-17T18:12:00`). A situação da licença vem **calculada** pela API (ativa, a vencer em 30 dias, vencida, bloqueada).
+
+Como uma alteração flui: botão na aba (`views/panel/adm/RecordForms.tsx`) → Server Action (`controllers/records.controller.ts`, `leads.controller.ts`, `users.controller.ts`) → `services/panel.service.ts` → `services/panel/api.ts` (`sendJson`). Os formulários são gerados pela lista de campos de cada cadastro em `models/crud.model.ts` (`fieldsFor`); a mesma lista monta o corpo enviado (`buildPayload`), então só campos conhecidos chegam à API. Para criar um cadastro novo: descreva os campos ali, crie a aba e use `NewRecordButton` e `RecordActions`.
+Erros da API (`ProblemDetail`: `detail` e o mapa `errors` por campo) viram `ApiRequestError` e aparecem embaixo de cada campo; erro 5xx ou de rede mostra mensagem genérica e o detalhe vai para o log (`controllers/action.ts`). Sessão vencida leva ao `/login`.
+Usuários e troca de senha usam sempre a API real, porque o login também usa. Veja `.env.example`.
 
 ### Leads
 
-A aba **Leads** lista os pedidos de demonstração do formulário da landing (`models/contact.model.ts`), com filtro por situação, busca, atalhos de WhatsApp e email e troca de situação (novo, em contato, demonstração, fechado, perdido).
-Hoje o formulário só envia o contato para `CONTACT_WEBHOOK_URL` (`services/contact.service.ts`). Para os leads aparecerem na aba, a API precisa **gravar** cada envio e devolvê-lo em `GET /leads` com o formato de `Lead`: o mais simples é apontar `CONTACT_WEBHOOK_URL` para um endpoint da própria API que salve o lead com `status: "new"` e `createdAt`.
-A troca de situação passa por `controllers/leads.controller.ts` e `services/auth.ts` (`canManagePanel`): com dados reais as alterações ficam **bloqueadas** até existir login. Troque o corpo de `canManagePanel` pela verificação da sessão.
-No modo mock, as situações alteradas ficam só na memória do servidor e voltam ao padrão ao reiniciá-lo.
+A aba **Leads** lista os pedidos de demonstração, com filtro por situação, busca, atalhos de WhatsApp e email, troca de situação (novo, em contato, demonstração, fechado, perdido) e também criar, editar e excluir.
+O formulário da landing (`services/contact.service.ts`) envia o pedido para a rota pública `POST {PANEL_API_URL}/public/leads`, que grava o lead como "novo". Essa é a única rota de escrita sem login; ela limita 3 pedidos por email por hora e 100 por hora no total (resposta 429, e a tela avisa). `CONTACT_WEBHOOK_URL` é opcional e só avisa um serviço externo (Slack, Zapier); se a API ou o webhook aceitar, o visitante vê "Pedido enviado".
+`canManagePanel` (`services/auth.ts`) libera qualquer alteração para usuários logados.
+
+### Configurações
+
+Lista, cria, edita e exclui usuários do painel (todos são administradores; ninguém exclui a si mesmo) e tem o formulário "Alterar minha senha", que encerra as outras sessões abertas.
 
 ### Login e sessão
 
@@ -56,7 +61,6 @@ Três camadas protegem `/panel/**`:
 3. A API (Spring Security) recusa com 401 qualquer pedido sem token válido.
 
 O botão **Sair** (`components/layouts/panel/AccountMenu.tsx`) chama `signOut`: encerra a sessão na API e apaga o cookie.
-`canManagePanel` (`services/auth.ts`) libera a troca de situação dos leads para qualquer usuário logado.
 Errar a senha 5 vezes trava o email por 15 minutos (a API responde 429 e a tela mostra o aviso).
 O login **sempre** usa a API, mesmo com `PANEL_DATA_SOURCE=mock`: suba a API (e o Postgres) antes de testar a tela.
 O botão "Esqueceu a senha?" abre um email para `siteConfig.email`; troque por um fluxo real quando houver.
@@ -70,18 +74,18 @@ curl -X POST http://localhost:8080/api/v1/auth/setup -H "Content-Type: applicati
 
 ## Testes
 
-`npm test` roda os testes unitários (Vitest, pasta `tests/`, espelhando `src/`): validação do login, chamadas à API (`services/auth.ts`, `services/panel/api.ts`), cookie de sessão, ações `signIn`/`signOut` e o `proxy.ts`. A API e o cookie são simulados, então não precisam de servidor.
+`npm test` roda os testes unitários (Vitest, pasta `tests/`, espelhando `src/`): validação do login, chamadas à API (`services/auth.ts`, `services/panel/api.ts`, gravações em `panel.service.ts`), formulários (`models/crud.model.ts`), Server Actions do painel, envio do contato, cookie de sessão, `signIn`/`signOut` e o `proxy.ts`. A API e o cookie são simulados, então não precisam de servidor.
 `npm run test:watch` refaz os testes a cada alteração. Para ver o fluxo real (formulário, cookie, painel), suba o Postgres, a API e o `npm run dev`.
 
 ## Variáveis de ambiente (`.env.local`)
 
 ```
-CONTACT_WEBHOOK_URL=             # recebe o formulário via POST (JSON)
+CONTACT_WEBHOOK_URL=             # opcional: também avisa este endereço (o lead já vai para a API)
 NEXT_PUBLIC_WHATSAPP_NUMBER=     # ex.: 5585999999999
 NEXT_PUBLIC_FACEBOOK_URL=
 NEXT_PUBLIC_INSTAGRAM_URL=
 PANEL_API_URL=                   # ex.: http://localhost:8080/api/v1 (login e dados do painel)
-PANEL_DATA_SOURCE=mock           # ou api
+PANEL_DATA_SOURCE=api            # ou mock (dados de exemplo, nada é gravado)
 ```
 
 ## Imagens

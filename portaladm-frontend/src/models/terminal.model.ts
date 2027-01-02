@@ -4,7 +4,8 @@ export type Terminal = {
   store: string;
   name: string;
   version: string;
-  lastSeen: string;
+  /** null: o terminal ainda não se comunicou. */
+  lastSeen: string | null;
   online: boolean;
 };
 

@@ -9,7 +9,7 @@ import { CustomersTab } from "./CustomersTab";
 import { LeadsTab } from "./LeadsTab";
 import { LicensesTab } from "./LicensesTab";
 import { OverviewTab } from "./OverviewTab";
-import { PlaceholderTab } from "./PlaceholderTab";
+import { SettingsTab } from "./SettingsTab";
 import { TerminalsTab } from "./TerminalsTab";
 
 const icons: Record<PanelIcon, typeof HomeIcon> = {
@@ -102,11 +102,11 @@ export function AdminPanelView({ tabs, isMock, ...data }: Props) {
         <p className="mt-1 mb-8 text-muted">{active.description}</p>
         {active.id === "overview" && <OverviewTab stats={data.stats} attention={data.attention} backups={data.backups} />}
         {active.id === "leads" && <LeadsTab leads={data.leads} />}
-        {active.id === "licenses" && <LicensesTab licenses={data.licenses} />}
+        {active.id === "licenses" && <LicensesTab licenses={data.licenses} customerOptions={data.customerOptions} />}
         {active.id === "customers" && <CustomersTab customers={data.customers} />}
-        {active.id === "stores" && <TerminalsTab terminals={data.terminals} />}
-        {active.id === "backups" && <BackupsTab backups={data.backups} />}
-        {active.id === "settings" && <PlaceholderTab label={active.label} />}
+        {active.id === "stores" && <TerminalsTab terminals={data.terminals} customerOptions={data.customerOptions} />}
+        {active.id === "backups" && <BackupsTab backups={data.backups} customerOptions={data.customerOptions} />}
+        {active.id === "settings" && <SettingsTab users={data.users} currentUserId={data.currentUserId} />}
       </section>
     </div>
   );
